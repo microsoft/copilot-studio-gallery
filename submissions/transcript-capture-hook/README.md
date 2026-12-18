@@ -4,6 +4,8 @@ Capture conversation context at runtime and pass it to the next step in a busine
 
 The included IT support scenario illustrates this pattern by attaching the conversation snapshot to a simulated support ticket. The same approach can be adapted to other use cases where an agent needs to pass conversation context into a request, record, or handoff while the conversation is still in progress.
 
+**Supported channel: Microsoft 365 Copilot only. The Microsoft Teams channel is not supported.**
+
 ## Example Scenarios
 
 - **Customer service escalation:** Include the discussion with an escalation so a human representative has context without asking the customer to repeat everything.
@@ -12,8 +14,6 @@ The included IT support scenario illustrates this pattern by attaching the conve
 - **Bug reports and product feedback:** Attach the conversation describing the problem, reproduction steps, and troubleshooting already attempted.
 - **Approval requests:** Provide the discussion supporting a purchase, exception, or access request for the approver's review.
 - **Service bookings:** Pass the conversation alongside a booking or work order so the service team understands the customer's requirements.
-
-**Supported channel: Microsoft 365 Copilot only. The Microsoft Teams channel is not supported.**
 
 ## Included Assets
 
@@ -29,17 +29,17 @@ The included IT support scenario illustrates this pattern by attaching the conve
 
 ## How It Works
 
-An explicit ticket request routes to the **log-support-ticket** skill, which uses existing details without further intake or confirmation questions. Before **Log ticket** runs, its hook queries the current conversation's available user/assistant text and injects a transcript JSON string and conversation ID into the tool arguments. The tool returns a `DEMO-...` receipt with `Simulated` status.
+1. When you ask to log a ticket, **log-support-ticket** uses the details you've already shared. No follow-up questions or confirmation are needed.
+2. The hook waits five seconds, then checks Application Insights for messages from your conversation. It checks again every two seconds until it finds messages or reaches 30 seconds total. A query already in progress may finish later.
+3. The hook passes the conversation ID and a JSON transcript to **Log ticket**, which returns a `DEMO-...` ID with `Simulated` status.
 
-Missing metadata, empty results, capture failures, or oversized results must not block the demo ticket. Snapshots are limited to 500 rows and 100,000 serialized characters. `transcriptAttached: true` means data was supplied, not that every turn was captured. Transcript text is treated as untrusted data.
+If the transcript is unavailable or exceeds 500 rows or 100,000 characters, the ticket proceeds without it. `transcriptAttached: true` means a transcript was included, not that it's complete. Treat transcript text as untrusted data.
 
 ## Example Result
 
 The capture action returns available text rows with `Timestamp`, `Role`, `Content`, `ConversationId`, and `TraceId`:
 
 ![Full screenshot of the capture workflow run and conversation query outputs](https://raw.githubusercontent.com/PetrosFeleskouras/copilot-studio-gallery/6741ff43a99e28ba65432b96342552a42d1b4dd3/submissions/transcript-capture-hook/screenshots/transcript-result.png)
-
-Full screenshot from a real demo run, showing the capture workflow and query outputs.
 
 ## Prerequisites
 
@@ -57,25 +57,12 @@ See [environment-level telemetry setup and limitations](https://learn.microsoft.
 Import **Transcript Capture at Runtime** into your target environment and bind the Azure Monitor Logs connection reference to an approved connection. After importing:
 
 1. Publish **IT Support - Log ticket**.
-2. Open **Capture transcript before ticket** and update **Run query and list results**:
-	- Select your Azure subscription, resource group, and Application Insights resource; keep resource type **Application Insights**.
-	- Replace `REPLACE_WITH_ENVIRONMENT_ID` in the query with your Power Platform environment ID. The agent ID comes from the hook automatically.
-	- Set **Time range type** to **3**, using **Enter custom value** if needed.
-	- Save and **publish the flow**.
-	- Open `https://make.powerautomate.com/environments/[EnvID]/flows/[FlowID]/details`, then **Run-only user > Edit > Connections Used > Azure Monitor Logs > Use this connection...**. Choose the approved connection and save. Use the capture flow's id for `[FlowID]`.
-	- **After any changes to this flow, update the run-only connection setting again.** Chat users should not have to supply their own Azure Monitor connection.
-3. Publish **IT Support Transcript Demo** to **Microsoft 365 Copilot**, granting access only to the intended users. Chat with the agent, discuss an issue, and ask it to log a ticket. Open **Capture transcript before ticket > Activity**, select the run, and inspect **Run query and list results > Outputs > body > value**.
-
-Before publishing, verify that **Attach available transcript** is a **Pre tool use** hook scoped to **Log ticket** and invokes **Capture transcript before ticket**. Leave the tool's optional `transcript` and `conversationId` inputs empty for the hook.
-
-### Placeholder Reference
-
-| Packaged value | Replace with |
-| --- | --- |
-| `00000000-0000-0000-0000-000000000000` | Azure subscription ID |
-| `REPLACE_WITH_RESOURCE_GROUP` | Azure resource group |
-| `REPLACE_WITH_APPLICATION_INSIGHTS_RESOURCE` | Application Insights resource name |
-| `REPLACE_WITH_ENVIRONMENT_ID` | Target Power Platform environment ID used by `env.id` |
+2. In **Capture transcript before ticket**, open **Poll for telemetry > Run query and list results**:
+	- Select your Azure subscription, resource group, and Application Insights resource. Keep **Resource type** set to **Application Insights** and **Time range type** set to `3`.
+	- Replace `REPLACE_WITH_ENVIRONMENT_ID` in the query with your Power Platform environment ID. Save and **publish the flow**.
+	- After publishing or editing the flow, open `https://make.powerautomate.com/environments/[EnvID]/flows/[FlowID]/details`. Replace `[EnvID]` with your environment ID and `[FlowID]` with the capture flow's ID. Under **Run-only user > Edit > Connections Used > Azure Monitor Logs**, verify that **Use this connection...** points to the approved connection.
+3. Publish **IT Support Transcript Demo** to **Microsoft 365 Copilot**, granting access only to the intended users.
+4. Chat with the agent, discuss an issue, and ask it to log a ticket. Open **Capture transcript before ticket > Activity**, select the run, and inspect **Run query and list results > Outputs > body > value**.
 
 ## Limitations and Safety
 
