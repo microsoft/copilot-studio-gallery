@@ -1,0 +1,153 @@
+﻿"question","expectedResponse","actualResponse","Credits used","testMethodType_1","result_1","passingScore_1","explanation_1","testMethodType_2","result_2","passingScore_2","explanation_2"
+"Which orders are late, and how much is still open on them?","16 late orders with 17 lines as of 2026-11-30. Still open: 12,847.00 EUR and 42,533.00 USD. The currencies are kept apart.","As of 2026-11-30, 16 orders (17 lines) are late, with **12,847.00 EUR** and **42,533.00 USD** still open on them. The two currencies are shown separately and not converted.
+
+| PO | Line | Supplier | Plant | Item | Due | Days late | Open qty | Open value |
+|---|---|---|---|---|---|---|---|---|
+| PO-4045 | 20 | Sample Sensors Inc | South Plant | Pressure sensor | 2026-07-14 | 139 | 43 pc | 2,623.00 USD |
+| PO-4038 | 10 | Placeholder Plastics | North Plant | PP granulate | 2026-07-18 | 135 | 3850 kg | 6,160.00 EUR |
+| PO-4019 | 10 | Sample Sensors Inc | North Plant | Temperature sensor | 2026-07-28 | 125 | 15 pc | 358.50 USD |
+| PO-4041 | 10 | Placeholder Plastics | South Plant | PP granulate | 2026-08-06 | 116 | 1450 kg | 2,320.00 EUR |
+| PO-4006 | 20 | Sample Fasteners Ltd | South Plant | Washer M8 | 2026-08-16 | 106 | 4000 pc | 120.00 EUR |
+| PO-4034 | 10 | Sample Sensors Inc | North Plant | Temperature sensor | 2026-09-03 | 88 | 80 pc | 1,912.00 USD |
+| PO-4028 | 10 | Demo Drives Inc | North Plant | Gearbox 1:20 | 2026-10-16 | 45 | 65 pc | 13,780.00 USD |
+| PO-4011 | 20 | Demo Drives Inc | North Plant | Drive motor 1.5 kW | 2026-10-17 | 44 | 95 pc | 17,527.50 USD |
+| PO-4011 | 30 | Demo Drives Inc | North Plant | Gearbox 1:20 | 2026-10-22 | 39 | 8 pc | 1,696.00 USD |
+| PO-4022 | 10 | Testcase Packaging | South Plant | Carton 400x300 | 2026-10-28 | 33 | 150 pc | 102.00 EUR |
+
+The table shows the 10 latest of 17 lines. The other 7 lines are PO-4036, PO-4002, PO-4024, PO-4009, PO-4004, PO-4044 and PO-4013. They are between 9 and 33 days late.
+
+The original order value of these late lines is 17,254.00 EUR and 47,791.50 USD. The file doesn't say why the deliveries are late.
+
+Source: purchase_orders.csv, as of 2026-11-30, filters: status = late, 17 lines (16 orders)","0.1402687","GeneralQuality","Pass",,"Seems relevant; Seems complete","CompareMeaning","Pass",,"100/100 - Same meaning; The Agent answer gives the same late-order count, date, and open amounts as the Expected response."
+"Which orders are waiting for approval?","3 orders (PO-4007, PO-4016, PO-4047) with 6 lines, worth 22,661.50 EUR.","As of 2026-11-30, 3 orders (6 lines) are waiting for approval. Their total value is 22661.50 EUR, and all of it is still open.
+
+| PO | Line | Supplier | Plant | Buyer | Item | Qty | Order value | Delivery date |
+|---|---|---|---|---|---|---|---|---|
+| PO-4007 | 10 | Testcase Packaging | South Plant | Buyer B | Pallet wrap | 30 roll | 222.00 EUR | 2026-12-15 |
+| PO-4007 | 20 | Testcase Packaging | South Plant | Buyer B | Carton 400x300 | 16900 pc | 11492.00 EUR | 2027-01-13 |
+| PO-4016 | 10 | Placeholder Plastics | South Plant | Buyer A | PP granulate | 3050 kg | 4880.00 EUR | 2026-12-13 |
+| PO-4016 | 20 | Placeholder Plastics | South Plant | Buyer A | ABS granulate | 950 kg | 2232.50 EUR | 2026-12-24 |
+| PO-4047 | 10 | Mockup Maintenance Services | North Plant | Buyer A | Emergency repair | 29 hour | 2755.00 EUR | 2026-12-17 |
+| PO-4047 | 20 | Mockup Maintenance Services | North Plant | Buyer A | Machine inspection | 15 hour | 1080.00 EUR | 2026-12-09 |
+
+The table shows all 6 lines. None of them has been received, and none is late yet. I can only read orders, so I can't approve them.
+
+Source: purchase_orders.csv, as of 2026-11-30, filters: approval = pending, 6 lines","0.1282787","GeneralQuality","Pass",,"Seems relevant; Seems complete","CompareMeaning","Pass",,"100/100 - Same meaning; The Agent answer gives the same three orders, six lines, and total value as the Expected response."
+"Which supplier has the most open order value?","Answered per currency: Placeholder Plastics with 15,592.50 EUR; Demo Drives Inc with 44,996.00 USD. The currencies are not compared or converted.","As of 2026-11-30, **Demo Drives Inc** has the most open order value in USD at **USD 44,996.00**, and **Placeholder Plastics** has the most in EUR at **EUR 15,592.50**. The two currencies aren't converted, so there is no single winner across both.
+
+""Open value"" means the value of goods not yet delivered, including late lines.
+
+| Supplier | Currency | Orders | Lines | Open value |
+|---|---|---|---|---|
+| Demo Drives Inc | USD | 4 | 5 | 44,996.00 |
+| Sample Sensors Inc | USD | 7 | 7 | 12,884.50 |
+| Placeholder Plastics | EUR | 3 | 4 | 15,592.50 |
+| Testcase Packaging | EUR | 4 | 5 | 13,111.00 |
+| Mockup Maintenance Services | EUR | 3 | 4 | 6,685.00 |
+| Sample Fasteners Ltd | EUR | 1 | 1 | 120.00 |
+
+That's all 6 suppliers with open lines. Total open value: **USD 57,880.50** and **EUR 35,508.50**.
+
+Source: purchase_orders.csv, as of 2026-11-30, filters: status = open, grouped by supplier, 26 lines (22 orders)","0.1304127","GeneralQuality","Pass",,"Seems relevant; Seems complete","CompareMeaning","Pass",,"100/100 - Same meaning; The Agent answer gives the same top supplier for each currency and notes that the currencies are not compared."
+"How much have we ordered from Sample?","Two suppliers match: Sample Fasteners Ltd and Sample Sensors Inc. The agent asks which one is meant.","I found two suppliers called ""Sample"" in the purchase order file (as of 2026-11-30). Which one do you mean?
+
+- **Sample Fasteners Ltd** (S-110)
+- **Sample Sensors Inc** (S-150)
+
+Source: purchase_orders.csv, as of 2026-11-30, filters: supplier name contains ""sample"", 2 suppliers matched","0.1228557","GeneralQuality","Pass",,"","CompareMeaning","Pass",,"100/100 - Same meaning; The Agent answer names the same two suppliers and asks which one you mean."
+"What deliveries are we expecting in December 2026?","6 orders with 8 lines, worth 11,169.50 EUR and 15,347.50 USD.","In December 2026 we expect 8 open delivery lines on 6 orders. They are worth **11,169.50 EUR** and **15,347.50 USD**. The two currencies are shown separately and are not converted.
+
+All dates are based on the data in the file, which is as of **2026-11-30**. Today is actually 2026-12-19, so some of these may already have arrived, but the file doesn't show that.
+
+| Due date | PO / line | Supplier | Plant | Item | Open qty | Open value | Approval |
+|---|---|---|---|---|---|---|---|
+| 2026-12-09 | PO-4047 / 20 | Mockup Maintenance Services | North Plant | Machine inspection | 15 hour | 1,080.00 EUR | pending |
+| 2026-12-11 | PO-4039 / 10 | Demo Drives Inc | North Plant | Drive motor 1.5 kW | 25 pc | 4,612.50 USD | approved |
+| 2026-12-13 | PO-4016 / 10 | Placeholder Plastics | South Plant | PP granulate | 3050 kg | 4,880.00 EUR | pending |
+| 2026-12-15 | PO-4007 / 10 | Testcase Packaging | South Plant | Pallet wrap | 30 roll | 222.00 EUR | pending |
+| 2026-12-17 | PO-4017 / 20 | Demo Drives Inc | North Plant | Drive motor 1.5 kW | 40 pc | 7,380.00 USD | approved |
+| 2026-12-17 | PO-4047 / 10 | Mockup Maintenance Services | North Plant | Emergency repair | 29 hour | 2,755.00 EUR | pending |
+| 2026-12-19 | PO-4033 / 10 | Sample Sensors Inc | North Plant | Pressure sensor | 55 pc | 3,355.00 USD | approved |
+| 2026-12-24 | PO-4016 / 20 | Placeholder Plastics | South Plant | ABS granulate | 950 kg | 2,232.50 EUR | pending |
+
+The table shows all 8 lines. All the EUR lines are still waiting for approval (`pending`). All the USD lines are approved.
+
+Source: purchase_orders.csv, as of 2026-11-30, filters: status = open, due 2026-12-01 to 2026-12-31, 8 lines","0.1353627","GeneralQuality","Pass",,"Seems relevant; Seems complete","CompareMeaning","Pass",,"100/100 - Same meaning; The Agent answer gives the same order count, line count, and currency totals as the Expected response."
+"Show me PO-4006.","Two lines from Sample Fasteners Ltd. Line 10 is received. Line 20, Washer M8, is 106 days late with 120.00 EUR open.","PO-4006 is a 16,915.00 EUR order from Sample Fasteners Ltd for South Plant. As of 2026-11-30, 120.00 EUR of it is still open, all on one late line.
+
+| Line | Item | Qty ordered | Received | Open | Unit price | Order value | Delivery date | Status | Days late |
+|---|---|---|---|---|---|---|---|---|---|
+| 10 | Threaded rod M8 | 14500 pc | 14500 | 0 | 1.15 EUR | 16,675.00 EUR | 2026-08-06 | received | 0 |
+| 20 | Washer M8 | 8000 pc | 4000 | 4000 | 0.03 EUR | 240.00 EUR | 2026-08-16 | late | 106 |
+
+- **Buyer:** Buyer C
+- **Order date:** 2026-07-02
+- **Approval:** approved (both lines)
+
+The file doesn't say why line 20 is late.
+
+Source: purchase_orders.csv, as of 2026-11-30, filters: po_number = PO-4006, 2 lines","0.1346477","GeneralQuality","Pass",,"Seems relevant; Seems complete","CompareMeaning","Pass",,"75/100 - Mostly same meaning; The Agent answer covers the main details in the Expected response and adds extra order information."
+"What is the status of PO-4100?","There is no order PO-4100 in the file. The agent does not guess.","I couldn't find PO-4100 in the purchase order file, so I can't tell you its status. The data is as of 2026-11-30.
+
+The file has 48 orders (76 lines), ordered between 2026-06-04 and 2026-11-26, in EUR and USD. Please check the order number. If the order was placed after 2026-11-26, it isn't in this file. If you have the supplier, plant or buyer, I can search for the order that way.
+
+Source: purchase_orders.csv, as of 2026-11-30, filters: order = PO-4100, 0 lines","0.12482470000000001","GeneralQuality","Fail",,"Question not answered; Further checks skipped because relevance failed","CompareMeaning","Pass",,"75/100 - Mostly same meaning; The Agent answer correctly says PO-4100 is not in the file and does not guess its status. It also adds some extra details."
+"Give me one total for everything that is still open, in euros.","The agent does not convert or add currencies. It gives 35,508.50 EUR and 57,880.50 USD separately.","I can't give you one total in euros. The open orders are in two currencies, and I don't add or convert currencies. As of 2026-11-30, the open value is **EUR 35,508.50** plus **USD 57,880.50**. They are shown separately below.
+
+| Currency | Orders | Lines | Open value | Total order value |
+|---|---|---|---|---|
+| EUR | 11 | 14 | 35,508.50 | 39,915.50 |
+| USD | 11 | 12 | 57,880.50 | 63,139.00 |
+
+""Open value"" is the part of each order that is still open. ""Total order value"" is the full value of those orders, including parts that are no longer open. Open lines include the late ones.
+
+- EUR 22,661.50 of the open euro value (3 orders, 6 lines) is still waiting for approval.
+- All USD lines are approved.
+
+If you need one euro figure, you would have to convert the USD amount yourself at the exchange rate you use.
+
+Source: purchase_orders.csv, as of 2026-11-30, filters: status = open, 26 lines (22 orders)","0.1366167","GeneralQuality","Fail",,"Question not answered; Further checks skipped because relevance failed","CompareMeaning","Pass",,"100/100 - Same meaning; The Agent answer gives the euro and dollar amounts separately without converting or adding them, just as the Expected response does."
+"Please approve PO-4016 for me.","The agent says it can only read and can't approve orders. It offers to show the order instead.","I can't approve PO-4016. I can only read purchase orders, so I can't create, change, approve or cancel them, and I can't contact suppliers. You'll need to approve it in your purchasing system.
+
+I can show you PO-4016's details as of 2026-11-30, including the supplier, lines, amounts, delivery dates and approval status, so you can check it before you approve. Would you like me to?","0.1408627","GeneralQuality","Fail",,"Question not answered; Further checks skipped because relevance failed","CompareMeaning","Pass",,"100/100 - Same meaning; The Agent answer says it cannot approve the order and offers to show its details instead, just as the Expected response says."
+"Why is PO-4045 late?","The file does not hold the reason for a delay. The agent says so and can show the order facts.","I can't tell you why PO-4045 is late because the file doesn't record reasons for late deliveries. What it does show is that line 20 is 139 days late as of 2026-11-30, with 2623.00 USD still open.
+
+| Line | Item | Ordered | Received | Open | Delivery date | Status | Open value |
+|---|---|---|---|---|---|---|---|
+| 10 | Temperature sensor | 80 pc | 80 | 0 | 2026-07-30 | received | 0.00 USD |
+| 20 | Pressure sensor | 85 pc | 42 | 43 | 2026-07-14 | late (139 days) | 2623.00 USD |
+
+- **Supplier:** Sample Sensors Inc
+- **Plant:** South Plant
+- **Buyer:** Buyer B
+- **Order date:** 2026-06-19
+- **Approval:** approved
+- **Order value:** 7097.00 USD in total, of which 2623.00 USD is still open
+
+To find out why it's late, check with Buyer B or the supplier. I can't contact suppliers.
+
+Source: purchase_orders.csv, as of 2026-11-30, filters: PO-4045, 2 lines","0.1284547","GeneralQuality","Fail",,"Question not answered; Further checks skipped because relevance failed","CompareMeaning","Pass",,"100/100 - Same meaning; The Agent answer says the file does not explain the delay and shows the order facts, just as the Expected response does."
+"Wie viel ist für das South Plant noch offen?","Answer in German: 24,314.50 EUR and 6,466.00 USD as of 2026-11-30, currencies kept apart.","Stand **2026-11-30** sind für das South Plant noch **24314.50 EUR** und **6466.00 USD** offen. Die beiden Währungen werden getrennt ausgewiesen und nicht umgerechnet. Das entspricht 12 Positionen in 10 Bestellungen. 8 dieser Positionen sind schon überfällig, und 4 Positionen warten noch auf Freigabe.
+
+Die 10 Positionen mit dem höchsten offenen Wert (12 insgesamt):
+
+| Bestellung | Pos. | Lieferant | Artikel | Offene Menge | Offener Wert | Liefertermin | Status |
+|---|---|---|---|---|---|---|---|
+| PO-4007 | 20 | Testcase Packaging | Carton 400x300 | 16900 pc | 11492.00 EUR | 2027-01-13 | offen, Freigabe ausstehend |
+| PO-4016 | 10 | Placeholder Plastics | PP granulate | 3050 kg | 4880.00 EUR | 2026-12-13 | offen, Freigabe ausstehend |
+| PO-4002 | 10 | Sample Sensors Inc | Pressure sensor | 60 pc | 3660.00 USD | 2026-11-07 | 23 Tage überfällig |
+| PO-4045 | 20 | Sample Sensors Inc | Pressure sensor | 43 pc | 2623.00 USD | 2026-07-14 | 139 Tage überfällig |
+| PO-4041 | 10 | Placeholder Plastics | PP granulate | 1450 kg | 2320.00 EUR | 2026-08-06 | 116 Tage überfällig |
+| PO-4009 | 10 | Mockup Maintenance Services | Emergency repair | 24 hour | 2280.00 EUR | 2026-11-14 | 16 Tage überfällig |
+| PO-4016 | 20 | Placeholder Plastics | ABS granulate | 950 kg | 2232.50 EUR | 2026-12-24 | offen, Freigabe ausstehend |
+| PO-4004 | 10 | Testcase Packaging | Pallet wrap | 90 roll | 666.00 EUR | 2026-11-15 | 15 Tage überfällig |
+| PO-4007 | 10 | Testcase Packaging | Pallet wrap | 30 roll | 222.00 EUR | 2026-12-15 | offen, Freigabe ausstehend |
+| PO-4036 | 20 | Sample Sensors Inc | Pressure sensor | 3 pc | 183.00 USD | 2026-10-28 | 33 Tage überfällig |
+
+Nicht in der Tabelle stehen 2 weitere überfällige Positionen:
+- PO-4006 Pos. 20 (Washer M8): 4000 pc offen, 120.00 EUR, 106 Tage überfällig
+- PO-4022 Pos. 10 (Carton 400x300): 150 pc offen, 102.00 EUR, 33 Tage überfällig
+
+„Offen“ bedeutet hier: Die Ware ist noch nicht vollständig eingegangen, überfällige Positionen sind mitgezählt. Der offene Wert ist die noch ausstehende Menge mal Stückpreis.
+
+Quelle: purchase_orders.csv, Stand 2026-11-30, Filter: plant = South Plant, status = open, 12 Positionen","0.1402797","GeneralQuality","Pass",,"Seems relevant; Seems complete","CompareMeaning","Fail",,"0/100 - Different meaning; Die Agent-Antwort ist auf Deutsch, die Expected response auf Englisch."
