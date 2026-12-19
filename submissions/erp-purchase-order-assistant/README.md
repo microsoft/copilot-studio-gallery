@@ -9,8 +9,9 @@ The sample shows one pattern: the language model understands the question, and a
 small script does the maths. The model never adds up numbers itself.
 
 > **This is a sample, not a production-ready solution.** All companies, orders,
-> prices and dates are made up. Answers are for illustration and may be wrong.
-> Have a person check the figures before any purchasing or financial decision.
+> prices and dates are made up. Answers are for illustration and may be wrong. They
+> are not financial, purchasing or other professional advice. Before any real
+> purchasing or financial decision, a qualified person must review the figures.
 
 ## What's inside
 
