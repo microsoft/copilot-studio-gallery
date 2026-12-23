@@ -11,7 +11,7 @@
   ],
   "category": "Agent Building",
   "createdAt": "2026-11-12",
-  "updatedAt": "2026-11-13",
+  "updatedAt": "2026-12-15",
   "featured": true,
   "previewWorkflow": "{ed511f35-9712-c4df-d96f-8b256fa19755}",
   "supportingFiles": [],
@@ -23,10 +23,10 @@
     }
   ],
   "uniqueName": "msftcat_ITSupportTranscriptDemo",
-  "version": "1.0.0.0",
+  "version": "1.0.0.2",
   "publisher": "msftcat",
   "bundle": "bundles/transcript-capture-hook.zip",
-  "bundleSha256": "090fc2668b5804226bf355dca8eb5395171a21c960b4fd79174846dbf44d425b",
+  "bundleSha256": "e74705cbd0415038acc144e411016f2157dbadf941f868169d7471b4b9e83bd1",
   "agentCount": 1,
   "workflowCount": 2,
   "hookCount": 1,
@@ -112,8 +112,8 @@
       "id": "{ed511f35-9712-c4df-d96f-8b256fa19755}",
       "name": "Capture transcript before ticket",
       "trigger": "When an agent calls the flow",
-      "nodeCount": 4,
-      "edgeCount": 3,
+      "nodeCount": 9,
+      "edgeCount": 9,
       "graph": {
         "nodes": [
           {
@@ -132,26 +132,51 @@
             }
           },
           {
-            "id": "builtinFunction-eed34c63-2030-4c6d-82ad-270ec96534bb",
-            "name": "Wait for telemetry ingestion",
-            "type": "builtinFunction",
+            "id": "variable-eed34c63-2030-4c6d-82ad-270ec96534bb",
+            "name": "Initialize telemetry state",
+            "type": "variable",
             "position": {
               "x": 600,
               "y": 0
             },
+            "details": {}
+          },
+          {
+            "id": "builtinFunction-telemetry-initial-delay",
+            "name": "Wait before first telemetry check",
+            "type": "builtinFunction",
+            "position": {
+              "x": 950,
+              "y": 0
+            },
             "details": {
               "category": "providers/Microsoft.ProcessSimple/operationGroups/Schedule",
-              "description": "Delay execution for a specified duration."
+              "description": "Give telemetry time to arrive before the first query."
             }
+          },
+          {
+            "id": "loop-telemetry-polling",
+            "name": "Poll for telemetry",
+            "type": "loop",
+            "position": {
+              "x": 1320,
+              "y": -80
+            },
+            "details": {
+              "expression": "@or(not(equals(variables('TelemetryQueryStatus'),'Succeeded')),not(empty(variables('TelemetryRows'))),greaterOrEquals(ticks(utcNow()),ticks(variables('TelemetryPollingDeadline'))))"
+            },
+            "width": 1460,
+            "height": 300
           },
           {
             "id": "connector-d7b40fdb-3ac6-4e9e-92ab-970e5b49fa55",
             "name": "Run query and list results",
             "type": "connector",
             "position": {
-              "x": 950,
-              "y": 0
+              "x": 60,
+              "y": 80
             },
+            "parentId": "loop-telemetry-polling",
             "details": {
               "displayName": "Azure Monitor Logs",
               "apiName": "shared_azuremonitorlogs",
@@ -168,34 +193,105 @@
             }
           },
           {
+            "id": "variable-telemetry-result",
+            "name": "Store telemetry result",
+            "type": "variable",
+            "position": {
+              "x": 380,
+              "y": 80
+            },
+            "parentId": "loop-telemetry-polling",
+            "details": {}
+          },
+          {
+            "id": "ifElse-telemetry-empty",
+            "name": "Wait only while telemetry is missing",
+            "type": "ifElse",
+            "position": {
+              "x": 700,
+              "y": 80
+            },
+            "parentId": "loop-telemetry-polling",
+            "details": {}
+          },
+          {
+            "id": "builtinFunction-telemetry-retry-delay",
+            "name": "Wait before next telemetry check",
+            "type": "builtinFunction",
+            "position": {
+              "x": 1090,
+              "y": 80
+            },
+            "parentId": "loop-telemetry-polling",
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/Schedule",
+              "description": "Wait two seconds or until the polling deadline, whichever comes first."
+            }
+          },
+          {
             "id": "builtinFunction-e033bbc6-81ee-4d7a-a346-7cc89f711a8e",
             "name": "Respond to the agent",
             "type": "builtinFunction",
             "position": {
-              "x": 1300,
+              "x": 2880,
               "y": 0
             },
             "details": {
               "category": "request",
-              "description": "Attach an Application Insights snapshot or deny when capture is unavailable."
+              "description": "Attach the available snapshot or let the ticket proceed without a transcript."
             }
           }
         ],
         "edges": [
           {
-            "id": "edge-hook-start-delay",
+            "id": "edge-hook-start-state",
             "source": "start-421aa2f3-aa0b-4d80-982d-28453cfb4502",
-            "target": "builtinFunction-eed34c63-2030-4c6d-82ad-270ec96534bb"
+            "target": "variable-eed34c63-2030-4c6d-82ad-270ec96534bb"
           },
           {
-            "id": "edge-hook-delay-query",
-            "source": "builtinFunction-eed34c63-2030-4c6d-82ad-270ec96534bb",
-            "target": "connector-d7b40fdb-3ac6-4e9e-92ab-970e5b49fa55"
+            "id": "edge-hook-state-initial-delay",
+            "source": "variable-eed34c63-2030-4c6d-82ad-270ec96534bb",
+            "target": "builtinFunction-telemetry-initial-delay"
           },
           {
-            "id": "edge-hook-query-response",
+            "id": "edge-hook-initial-delay-poll",
+            "source": "builtinFunction-telemetry-initial-delay",
+            "target": "loop-telemetry-polling",
+            "targetHandle": "external-input"
+          },
+          {
+            "id": "edge-hook-poll-query",
+            "source": "loop-telemetry-polling",
+            "target": "connector-d7b40fdb-3ac6-4e9e-92ab-970e5b49fa55",
+            "sourceHandle": "internal-source"
+          },
+          {
+            "id": "edge-hook-query-result",
             "source": "connector-d7b40fdb-3ac6-4e9e-92ab-970e5b49fa55",
-            "target": "builtinFunction-e033bbc6-81ee-4d7a-a346-7cc89f711a8e"
+            "target": "variable-telemetry-result"
+          },
+          {
+            "id": "edge-hook-result-check",
+            "source": "variable-telemetry-result",
+            "target": "ifElse-telemetry-empty"
+          },
+          {
+            "id": "edge-hook-check-wait",
+            "source": "ifElse-telemetry-empty",
+            "target": "builtinFunction-telemetry-retry-delay",
+            "sourceHandle": "condition:telemetry-missing"
+          },
+          {
+            "id": "edge-hook-wait-poll",
+            "source": "builtinFunction-telemetry-retry-delay",
+            "target": "loop-telemetry-polling",
+            "targetHandle": "internal-target"
+          },
+          {
+            "id": "edge-hook-poll-response",
+            "source": "loop-telemetry-polling",
+            "target": "builtinFunction-e033bbc6-81ee-4d7a-a346-7cc89f711a8e",
+            "sourceHandle": "external-output"
           }
         ]
       }
@@ -312,7 +408,7 @@
     {
       "path": "Workflows/Capturetranscriptbeforeticket-ED511F35-9712-C4DF-D96F-8B256FA19755.json",
       "category": "workflow",
-      "size": 38300
+      "size": 59874
     },
     {
       "path": "Workflows/ITSupport-Logticket-41128A30-F372-9B9C-5F2B-05A887F7CB55.json",

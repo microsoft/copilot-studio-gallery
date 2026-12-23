@@ -1,0 +1,972 @@
+{
+  "submissionType": "solution",
+  "name": "AI model lifecycle - notify agent owners",
+  "description": "Read AI model retirement, migration and upgrade posts from the Microsoft 365 Message Center, find the Copilot Studio agents in your tenant that use those models, and email each owner what changes, what to do and by when.",
+  "tags": [
+    "message-center",
+    "ai-models",
+    "model-lifecycle",
+    "power-platform-inventory",
+    "microsoft-graph",
+    "agent-node",
+    "governance",
+    "email"
+  ],
+  "category": "IT & security",
+  "createdAt": "2026-11-25",
+  "updatedAt": "2026-11-25",
+  "featured": true,
+  "previewWorkflow": "{c35ff617-aa6c-91d2-2862-fc07daf03012}",
+  "supportingFiles": [],
+  "author": "Adriana Trujillo",
+  "authors": [
+    {
+      "name": "Adriana Trujillo",
+      "github": "adrianatruji",
+      "url": "https://github.com/adrianatruji"
+    }
+  ],
+  "uniqueName": "AIModelLifecycleNotifyAgentOwners",
+  "version": "1.0.0.0",
+  "publisher": "AdrianaTrujillo",
+  "bundle": "bundles/ai-model-lifecycle-notify-agent-owners.zip",
+  "bundleSha256": "a66ffc8559d570c11df6b8d63af8897c6e4b76e5d215aebeb99b03b5900d656d",
+  "agentCount": 0,
+  "workflowCount": 1,
+  "hookCount": 0,
+  "componentCount": 2,
+  "agents": [],
+  "agentGraph": {
+    "nodes": [],
+    "edges": []
+  },
+  "workflows": [
+    {
+      "id": "{c35ff617-aa6c-91d2-2862-fc07daf03012}",
+      "name": "AI model lifecycle - notify agent owners",
+      "trigger": "Recurrence",
+      "nodeCount": 44,
+      "edgeCount": 48,
+      "graph": {
+        "nodes": [
+          {
+            "id": "start-7b658283-d0fb-42e0-b089-92e70453fbba",
+            "name": "Recurrence",
+            "type": "start",
+            "position": {
+              "x": 100,
+              "y": 400.5
+            },
+            "details": {
+              "triggerType": "recurrence"
+            }
+          },
+          {
+            "id": "variable-1cf5cd84-67a1-4031-9176-dc30956fed47",
+            "name": "Set configuration",
+            "type": "variable",
+            "position": {
+              "x": 440,
+              "y": 400.5
+            },
+            "details": {}
+          },
+          {
+            "id": "variable-37d1c17f-40b1-4ad6-8345-fbf2ed8396e2",
+            "name": "Set model lifecycle filter",
+            "type": "variable",
+            "position": {
+              "x": 780,
+              "y": 400.5
+            },
+            "details": {}
+          },
+          {
+            "id": "connector-de816df8-3fe2-52bd-ba7b-c4261c093306",
+            "name": "Get Message Center posts",
+            "type": "connector",
+            "position": {
+              "x": 1120,
+              "y": 400.5
+            },
+            "details": {
+              "displayName": "HTTP With Microsoft Entra ID",
+              "apiName": "shared_webcontentsv2",
+              "operationName": "InvokeHttp",
+              "operationId": "InvokeHttp",
+              "operationType": "OpenApiConnection",
+              "parameters": {
+                "request/method": "GET",
+                "request/url": "https://graph.microsoft.com/v1.0/admin/serviceAnnouncement/messages?$filter=lastModifiedDateTime%20ge%20@{formatDateTime(addDays(utcNow(), mul(-1, int(coalesce(variables('Config')?['lookbackDays'], 30)))),'yyyy-MM-ddTHH:mm:ssZ')}"
+              }
+            }
+          },
+          {
+            "id": "connector-d194b48e-0549-5cd5-9d97-8d26163bf805",
+            "name": "List processed posts",
+            "type": "connector",
+            "position": {
+              "x": 1460,
+              "y": 400.5
+            },
+            "details": {
+              "displayName": "Microsoft Dataverse",
+              "apiName": "shared_commondataserviceforapps",
+              "operationName": "ListRecords",
+              "operationId": "ListRecords",
+              "operationType": "OpenApiConnection",
+              "parameters": {
+                "entityName": "at_aimodelprocessedposts",
+                "$select": "at_name"
+              }
+            }
+          },
+          {
+            "id": "builtinFunction-4196b120-7f45-57c3-af8c-d09cd8f600c4",
+            "name": "Select processed post IDs",
+            "type": "builtinFunction",
+            "position": {
+              "x": 1800,
+              "y": 400.5
+            },
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation",
+              "description": "Transform items in an array by selecting and mapping properties."
+            }
+          },
+          {
+            "id": "builtinFunction-7375ec27-163f-5c8b-8872-ad5bc6cf8f01",
+            "name": "Filter new posts",
+            "type": "builtinFunction",
+            "position": {
+              "x": 2140,
+              "y": 400.5
+            },
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation",
+              "description": "Filter an array based on a condition."
+            }
+          },
+          {
+            "id": "connector-5b1f3c2a-8e4d-4a7b-9c61-2f0d7e3a9b14",
+            "name": "Get model summary",
+            "type": "connector",
+            "position": {
+              "x": 2480,
+              "y": 400.5
+            },
+            "details": {
+              "displayName": "Query Power Platform resources",
+              "apiName": "shared_powerplatformadminv2",
+              "operationName": "QueryResources",
+              "operationId": "QueryResources",
+              "operationType": "OpenApiConnection",
+              "parameters": {
+                "api-version": "2024-10-01"
+              }
+            }
+          },
+          {
+            "id": "builtinFunction-51317a13-0d20-52a1-a259-13b577ba4049",
+            "name": "Select inventory keys",
+            "type": "builtinFunction",
+            "position": {
+              "x": 2820,
+              "y": 400.5
+            },
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation",
+              "description": "Transform items in an array by selecting and mapping properties."
+            }
+          },
+          {
+            "id": "variable-95c7b010-6c5c-5cef-ae6d-d204e153363a",
+            "name": "Initialize agent rows",
+            "type": "variable",
+            "position": {
+              "x": 3160,
+              "y": 400.5
+            },
+            "details": {}
+          },
+          {
+            "id": "variable-0d936937-66cf-5e12-8c23-65fae8d69eeb",
+            "name": "Initialize skip token",
+            "type": "variable",
+            "position": {
+              "x": 3500,
+              "y": 400.5
+            },
+            "details": {}
+          },
+          {
+            "id": "variable-697dd21d-4b3f-5eb0-87a1-08cb39ef604e",
+            "name": "Initialize unresolved owners",
+            "type": "variable",
+            "position": {
+              "x": 3840,
+              "y": 400.5
+            },
+            "details": {}
+          },
+          {
+            "id": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "name": "For each message",
+            "type": "loop",
+            "position": {
+              "x": 4180,
+              "y": -145.5
+            },
+            "details": {},
+            "width": 9680,
+            "height": 1158
+          },
+          {
+            "id": "ifElse-30ce9b92-d626-40b9-b65d-b3f11dc2da42",
+            "name": "Is it from a model service?",
+            "type": "ifElse",
+            "position": {
+              "x": 40,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {}
+          },
+          {
+            "id": "agent-41d9f125-184a-47d1-a5e7-5233955f7463",
+            "name": "Identify impacted models",
+            "type": "agent",
+            "position": {
+              "x": 380,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {
+              "botSchemaName": "",
+              "mode": "inline",
+              "instructions": "",
+              "inlineInstructions": "You read ONE Microsoft 365 Message Center post and decide whether it is about an AI model change and which AI models used by Copilot Studio agents in this tenant it affects. You do NOT send emails - the workflow does that from your structured output. Use ONLY the post and the inventory summary. Never invent models, dates or replacements.\n\nToday (UTC): @{utcNow('yyyy-MM-dd')}\n\nMessage Center post ("
+            }
+          },
+          {
+            "id": "ifElse-1097d8dc-5416-5d60-9021-acf5938c94d6",
+            "name": "Any agents impacted?",
+            "type": "ifElse",
+            "position": {
+              "x": 1740,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {}
+          },
+          {
+            "id": "variable-2e19780b-395b-5fc6-ab0c-78c6bfe45779",
+            "name": "Reset skip token",
+            "type": "variable",
+            "position": {
+              "x": 2080,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {}
+          },
+          {
+            "id": "variable-7a326de5-2e45-5ef7-ba47-816e7e58d98d",
+            "name": "Reset unresolved owners",
+            "type": "variable",
+            "position": {
+              "x": 2420,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {}
+          },
+          {
+            "id": "loop-7fc6a7d9-11d5-5b67-9ee4-60d31f34827e",
+            "name": "Read all impacted agents",
+            "type": "loop",
+            "position": {
+              "x": 2760,
+              "y": 94
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {
+              "expression": "@empty(variables('SkipToken'))"
+            },
+            "width": 1360,
+            "height": 970
+          },
+          {
+            "id": "connector-248b4ad7-7425-5f92-9d78-ccf27c695090",
+            "name": "Get impacted agents",
+            "type": "connector",
+            "position": {
+              "x": 40,
+              "y": 452
+            },
+            "parentId": "loop-7fc6a7d9-11d5-5b67-9ee4-60d31f34827e",
+            "details": {
+              "displayName": "Query Power Platform resources",
+              "apiName": "shared_powerplatformadminv2",
+              "operationName": "QueryResources",
+              "operationId": "QueryResources",
+              "operationType": "OpenApiConnection",
+              "parameters": {
+                "api-version": "2024-10-01"
+              }
+            }
+          },
+          {
+            "id": "builtinFunction-78e6b241-7542-5ba1-9668-5e6db32ca6e3",
+            "name": "Combine agent rows",
+            "type": "builtinFunction",
+            "position": {
+              "x": 380,
+              "y": 452
+            },
+            "parentId": "loop-7fc6a7d9-11d5-5b67-9ee4-60d31f34827e",
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation"
+            }
+          },
+          {
+            "id": "variable-d6820472-15b1-57e3-82f1-a9d4a3baa756",
+            "name": "Set agent rows",
+            "type": "variable",
+            "position": {
+              "x": 720,
+              "y": 452
+            },
+            "parentId": "loop-7fc6a7d9-11d5-5b67-9ee4-60d31f34827e",
+            "details": {}
+          },
+          {
+            "id": "variable-6b2083af-6471-54f9-be6f-41953be93023",
+            "name": "Set skip token",
+            "type": "variable",
+            "position": {
+              "x": 1060,
+              "y": 452
+            },
+            "parentId": "loop-7fc6a7d9-11d5-5b67-9ee4-60d31f34827e",
+            "details": {}
+          },
+          {
+            "id": "builtinFunction-45dd1c77-8493-515c-b47b-e74d66a146d8",
+            "name": "Select owner ids",
+            "type": "builtinFunction",
+            "position": {
+              "x": 4200,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation",
+              "description": "Transform items in an array by selecting and mapping properties."
+            }
+          },
+          {
+            "id": "builtinFunction-fb0e489c-67e4-5c86-9a3e-57b928591684",
+            "name": "Filter owner ids",
+            "type": "builtinFunction",
+            "position": {
+              "x": 4540,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation",
+              "description": "Filter an array based on a condition."
+            }
+          },
+          {
+            "id": "builtinFunction-99ec9cf4-da63-5716-bc0c-daa2778da728",
+            "name": "Join owner ids",
+            "type": "builtinFunction",
+            "position": {
+              "x": 4880,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation"
+            }
+          },
+          {
+            "id": "builtinFunction-786a3b33-2d31-5ad6-943b-0bed8546ae14",
+            "name": "Select owners",
+            "type": "builtinFunction",
+            "position": {
+              "x": 5220,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation",
+              "description": "Transform items in an array by selecting and mapping properties."
+            }
+          },
+          {
+            "id": "builtinFunction-7591b353-4a5f-59cb-a8c1-02f2d2e0a94e",
+            "name": "Select impacts",
+            "type": "builtinFunction",
+            "position": {
+              "x": 5560,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation",
+              "description": "Transform items in an array by selecting and mapping properties."
+            }
+          },
+          {
+            "id": "builtinFunction-7dfc6efd-4b28-5b9f-90a0-fcce2301558e",
+            "name": "Create impacts table",
+            "type": "builtinFunction",
+            "position": {
+              "x": 5900,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation",
+              "description": "Create an HTML table from an array of objects."
+            }
+          },
+          {
+            "id": "loop-d80a5e22-3bfb-5d6e-8a92-0142ad7905a5",
+            "name": "For each owner",
+            "type": "loop",
+            "position": {
+              "x": 6240,
+              "y": 40
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {},
+            "width": 2040,
+            "height": 1078
+          },
+          {
+            "id": "builtinFunction-eed21d9d-2246-5f61-a360-d72789c1d1e0",
+            "name": "Filter owner agents",
+            "type": "builtinFunction",
+            "position": {
+              "x": 40,
+              "y": 506
+            },
+            "parentId": "loop-d80a5e22-3bfb-5d6e-8a92-0142ad7905a5",
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation",
+              "description": "Filter an array based on a condition."
+            }
+          },
+          {
+            "id": "builtinFunction-cde656ba-c859-5cb3-acfa-b8bb568bc641",
+            "name": "Select owner agents",
+            "type": "builtinFunction",
+            "position": {
+              "x": 380,
+              "y": 506
+            },
+            "parentId": "loop-d80a5e22-3bfb-5d6e-8a92-0142ad7905a5",
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation",
+              "description": "Transform items in an array by selecting and mapping properties."
+            }
+          },
+          {
+            "id": "builtinFunction-4ff71b4b-3898-57ab-ae78-79e80383cfec",
+            "name": "Create owner agents table",
+            "type": "builtinFunction",
+            "position": {
+              "x": 720,
+              "y": 506
+            },
+            "parentId": "loop-d80a5e22-3bfb-5d6e-8a92-0142ad7905a5",
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation",
+              "description": "Create an HTML table from an array of objects."
+            }
+          },
+          {
+            "id": "connector-90072e1c-dcf6-5849-842c-a00364a93c9e",
+            "name": "Get owner profile",
+            "type": "connector",
+            "position": {
+              "x": 1060,
+              "y": 506
+            },
+            "parentId": "loop-d80a5e22-3bfb-5d6e-8a92-0142ad7905a5",
+            "details": {
+              "displayName": "Office 365 Users",
+              "apiName": "shared_office365users",
+              "operationName": "UserProfile_V2",
+              "operationId": "UserProfile_V2",
+              "operationType": "OpenApiConnection"
+            }
+          },
+          {
+            "id": "variable-9e007200-d734-5bc1-85f5-204f5f8abd3f",
+            "name": "Add unresolved owner",
+            "type": "variable",
+            "position": {
+              "x": 1400,
+              "y": 506
+            },
+            "parentId": "loop-d80a5e22-3bfb-5d6e-8a92-0142ad7905a5",
+            "details": {}
+          },
+          {
+            "id": "connector-ee8ce607-bba7-5438-9402-1ce974d325d7",
+            "name": "Send owner email",
+            "type": "connector",
+            "position": {
+              "x": 1740,
+              "y": 506
+            },
+            "parentId": "loop-d80a5e22-3bfb-5d6e-8a92-0142ad7905a5",
+            "details": {
+              "displayName": "Office 365 Outlook",
+              "apiName": "shared_office365",
+              "operationName": "SendEmailV2",
+              "operationType": "OpenApiConnection",
+              "parameters": {
+                "emailMessage/To": "@{if(bool(coalesce(variables('Config')?['testMode'], true)), variables('Config')?['adminEmail'], if(empty(coalesce(body('Get_owner_profile')?['mail'], body('Get_owner_profile')?['userPrincipalName'], '')), variables('Config')?['adminEmail'], coalesce(body('Get_owner_profile')?['mail'], body('Get_owner_profile')?['userPrincipalName'], '')))}",
+                "emailMessage/Subject": "@{if(bool(coalesce(variables('Config')?['testMode'], true)), '[TEST] ', '')}Action needed@{if(empty(coalesce(body('Identify_impacted_models')?['structuredOutput/actionBy'], '')), '', concat(' by ', coalesce(body('Identify_impacted_models')?['structuredOutput/actionBy'], '')))}: @{items('For_each_owner')?['agents']} of your Copilot Studio agents use an AI model that is changing (@{items('For_each_m",
+                "emailMessage/Body": "@{if(bool(coalesce(variables('Config')?['testMode'], true)), concat('<p style=\"color:#a4262c\"><b>TEST MODE</b> - this email would go to: ', if(empty(coalesce(body('Get_owner_profile')?['mail'], body('Get_owner_profile')?['userPrincipalName'], '')), concat('(owner not found - Entra object id ', items('For_each_owner')?['ownerId'], ')'), coalesce(body('Get_owner_profile')?['mail'], body('Get_owner_p",
+                "emailMessage/Importance": "@{if(less(ticks(if(empty(coalesce(body('Identify_impacted_models')?['structuredOutput/actionBy'], '')), '9999-12-31', coalesce(body('Identify_impacted_models')?['structuredOutput/actionBy'], ''))), ticks(addDays(utcNow(), 30))), 'High', 'Normal')}"
+              }
+            }
+          },
+          {
+            "id": "builtinFunction-8adfa8b9-c9f4-5b38-955c-d313e6a8d37c",
+            "name": "Select all agents",
+            "type": "builtinFunction",
+            "position": {
+              "x": 8360,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation",
+              "description": "Transform items in an array by selecting and mapping properties."
+            }
+          },
+          {
+            "id": "builtinFunction-8c9d4031-f650-59a0-bbb8-18c54de279b9",
+            "name": "Create all agents table",
+            "type": "builtinFunction",
+            "position": {
+              "x": 8700,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation",
+              "description": "Create an HTML table from an array of objects."
+            }
+          },
+          {
+            "id": "connector-38feacf7-c7da-5e18-bf65-23d373ec74e9",
+            "name": "Send admin summary",
+            "type": "connector",
+            "position": {
+              "x": 9040,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {
+              "displayName": "Office 365 Outlook",
+              "apiName": "shared_office365",
+              "operationName": "SendEmailV2",
+              "operationType": "OpenApiConnection",
+              "parameters": {
+                "emailMessage/To": "@{variables('Config')?['adminEmail']}",
+                "emailMessage/Subject": "AI model lifecycle summary - @{items('For_each_message')?['id']}: @{length(variables('AgentRows'))} agent(s), @{length(body('Filter_owner_ids'))} owner(s)",
+                "emailMessage/Body": "<p>@{body('Identify_impacted_models')?['structuredOutput/headline']}</p><p><i>@{body('Identify_impacted_models')?['structuredOutput/reason']}</i></p><h3>What changes</h3>@{body('Create_impacts_table')}<h3>Numbers</h3><ul><li>Scope: @{if(empty(coalesce(variables('Config')?['environmentIds'], json('[]'))), 'all environments in the tenant', concat(string(length(coalesce(variables('Config')?['environm",
+                "emailMessage/Importance": "Normal"
+              }
+            }
+          },
+          {
+            "id": "connector-0758f421-15cf-5e87-ad03-dd9eddaca287",
+            "name": "Record processed post",
+            "type": "connector",
+            "position": {
+              "x": 9380,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {
+              "displayName": "Microsoft Dataverse",
+              "apiName": "shared_commondataserviceforapps",
+              "operationName": "CreateRecord",
+              "operationId": "CreateRecord",
+              "operationType": "OpenApiConnection",
+              "parameters": {
+                "entityName": "at_aimodelprocessedposts",
+                "item/at_name": "@items('For_each_message')?['id']",
+                "item/at_title": "@{take(coalesce(items('For_each_message')?['title'], ''), 500)}",
+                "item/at_status": "@{if(and(equals(coalesce(actions('For_each_owner')?['status'], ''), 'Succeeded'), equals(coalesce(actions('Send_admin_summary')?['status'], ''), 'Succeeded')), 'notified', 'notified_with_errors')}",
+                "item/at_agentsimpacted": "@length(variables('AgentRows'))",
+                "item/at_postlastmodified": "@items('For_each_message')?['lastModifiedDateTime']",
+                "item/at_reason": "@{take(concat(coalesce(body('Identify_impacted_models')?['structuredOutput/reason'], ''), if(empty(body('Filter_unmatched_keys')), '', concat(' [Keys not in the inventory, ignored: ', join(body('Filter_unmatched_keys'), '; '), ']'))), 4000)}"
+              }
+            }
+          },
+          {
+            "id": "connector-44698fa5-af37-5b65-8f56-9c7e25a094f3",
+            "name": "Record no impact",
+            "type": "connector",
+            "position": {
+              "x": 2080,
+              "y": 766
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {
+              "displayName": "Microsoft Dataverse",
+              "apiName": "shared_commondataserviceforapps",
+              "operationName": "CreateRecord",
+              "operationId": "CreateRecord",
+              "operationType": "OpenApiConnection",
+              "parameters": {
+                "entityName": "at_aimodelprocessedposts",
+                "item/at_name": "@items('For_each_message')?['id']",
+                "item/at_title": "@{take(coalesce(items('For_each_message')?['title'], ''), 500)}",
+                "item/at_status": "@{if(equals(toLower(trim(coalesce(body('Identify_impacted_models')?['structuredOutput/verdict'], ''))), 'not_about_models'), 'not_about_models', if(equals(toLower(trim(coalesce(body('Identify_impacted_models')?['structuredOutput/verdict'], ''))), 'impacted'), 'unmatched_keys', 'no_impact'))}",
+                "item/at_agentsimpacted": "0",
+                "item/at_postlastmodified": "@items('For_each_message')?['lastModifiedDateTime']",
+                "item/at_reason": "@{take(concat(coalesce(body('Identify_impacted_models')?['structuredOutput/reason'], ''), if(empty(body('Filter_unmatched_keys')), '', concat(' [Keys not in the inventory, ignored: ', join(body('Filter_unmatched_keys'), '; '), ']'))), 4000)}"
+              }
+            }
+          },
+          {
+            "id": "builtinFunction-75b4ec60-d94c-50fe-a064-4a9863643479",
+            "name": "Select returned keys",
+            "type": "builtinFunction",
+            "position": {
+              "x": 720,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation",
+              "description": "Transform items in an array by selecting and mapping properties."
+            }
+          },
+          {
+            "id": "builtinFunction-788929d1-6cf6-5b8b-92f4-5c3f9a5c4e88",
+            "name": "Filter matched keys",
+            "type": "builtinFunction",
+            "position": {
+              "x": 1060,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation",
+              "description": "Filter an array based on a condition."
+            }
+          },
+          {
+            "id": "builtinFunction-e8fed219-b525-555a-8c81-24d4642f6e7b",
+            "name": "Filter unmatched keys",
+            "type": "builtinFunction",
+            "position": {
+              "x": 1400,
+              "y": 546
+            },
+            "parentId": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "details": {
+              "category": "providers/Microsoft.ProcessSimple/operationGroups/DataOperation",
+              "description": "Filter an array based on a condition."
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "edge-start-7b658283-d0fb-42e0-b089-92e70453fbba-variable-1cf5cd84-67a1-4031-9176-dc30956fed47",
+            "source": "start-7b658283-d0fb-42e0-b089-92e70453fbba",
+            "target": "variable-1cf5cd84-67a1-4031-9176-dc30956fed47"
+          },
+          {
+            "id": "edge-variable-1cf5cd84-67a1-4031-9176-dc30956fed47-variable-37d1c17f-40b1-4ad6-8345-fbf2ed8396e2",
+            "source": "variable-1cf5cd84-67a1-4031-9176-dc30956fed47",
+            "target": "variable-37d1c17f-40b1-4ad6-8345-fbf2ed8396e2"
+          },
+          {
+            "id": "edge-variable-37d1c17f-40b1-4ad6-8345-fbf2ed8396e2-connector-de816df8-3fe2-52bd-ba7b-c4261c093306",
+            "source": "variable-37d1c17f-40b1-4ad6-8345-fbf2ed8396e2",
+            "target": "connector-de816df8-3fe2-52bd-ba7b-c4261c093306"
+          },
+          {
+            "id": "edge-connector-de816df8-3fe2-52bd-ba7b-c4261c093306-connector-d194b48e-0549-5cd5-9d97-8d26163bf805",
+            "source": "connector-de816df8-3fe2-52bd-ba7b-c4261c093306",
+            "target": "connector-d194b48e-0549-5cd5-9d97-8d26163bf805"
+          },
+          {
+            "id": "edge-connector-d194b48e-0549-5cd5-9d97-8d26163bf805-builtinFunction-4196b120-7f45-57c3-af8c-d09cd8f600c4",
+            "source": "connector-d194b48e-0549-5cd5-9d97-8d26163bf805",
+            "target": "builtinFunction-4196b120-7f45-57c3-af8c-d09cd8f600c4"
+          },
+          {
+            "id": "edge-builtinFunction-4196b120-7f45-57c3-af8c-d09cd8f600c4-builtinFunction-7375ec27-163f-5c8b-8872-ad5bc6cf8f01",
+            "source": "builtinFunction-4196b120-7f45-57c3-af8c-d09cd8f600c4",
+            "target": "builtinFunction-7375ec27-163f-5c8b-8872-ad5bc6cf8f01"
+          },
+          {
+            "id": "edge-builtinFunction-7375ec27-163f-5c8b-8872-ad5bc6cf8f01-connector-5b1f3c2a-8e4d-4a7b-9c61-2f0d7e3a9b14",
+            "source": "builtinFunction-7375ec27-163f-5c8b-8872-ad5bc6cf8f01",
+            "target": "connector-5b1f3c2a-8e4d-4a7b-9c61-2f0d7e3a9b14"
+          },
+          {
+            "id": "edge-connector-5b1f3c2a-8e4d-4a7b-9c61-2f0d7e3a9b14-builtinFunction-51317a13-0d20-52a1-a259-13b577ba4049",
+            "source": "connector-5b1f3c2a-8e4d-4a7b-9c61-2f0d7e3a9b14",
+            "target": "builtinFunction-51317a13-0d20-52a1-a259-13b577ba4049"
+          },
+          {
+            "id": "edge-builtinFunction-51317a13-0d20-52a1-a259-13b577ba4049-variable-95c7b010-6c5c-5cef-ae6d-d204e153363a",
+            "source": "builtinFunction-51317a13-0d20-52a1-a259-13b577ba4049",
+            "target": "variable-95c7b010-6c5c-5cef-ae6d-d204e153363a"
+          },
+          {
+            "id": "edge-variable-95c7b010-6c5c-5cef-ae6d-d204e153363a-variable-0d936937-66cf-5e12-8c23-65fae8d69eeb",
+            "source": "variable-95c7b010-6c5c-5cef-ae6d-d204e153363a",
+            "target": "variable-0d936937-66cf-5e12-8c23-65fae8d69eeb"
+          },
+          {
+            "id": "edge-variable-0d936937-66cf-5e12-8c23-65fae8d69eeb-variable-697dd21d-4b3f-5eb0-87a1-08cb39ef604e",
+            "source": "variable-0d936937-66cf-5e12-8c23-65fae8d69eeb",
+            "target": "variable-697dd21d-4b3f-5eb0-87a1-08cb39ef604e"
+          },
+          {
+            "id": "edge-variable-697dd21d-4b3f-5eb0-87a1-08cb39ef604e-loop-49cc1e78-beb8-47cd-ae39-24625f467aec-external-input",
+            "source": "variable-697dd21d-4b3f-5eb0-87a1-08cb39ef604e",
+            "target": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "targetHandle": "external-input"
+          },
+          {
+            "id": "edge-loop-49cc1e78-beb8-47cd-ae39-24625f467aec-internal-source-ifElse-30ce9b92-d626-40b9-b65d-b3f11dc2da42",
+            "source": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "target": "ifElse-30ce9b92-d626-40b9-b65d-b3f11dc2da42",
+            "sourceHandle": "internal-source"
+          },
+          {
+            "id": "edge-ifElse-30ce9b92-d626-40b9-b65d-b3f11dc2da42-condition:6ac01c79-db90-48d1-add3-8eebfa42f345-agent-41d9f125-184a-47d1-a5e7-5233955f7463",
+            "source": "ifElse-30ce9b92-d626-40b9-b65d-b3f11dc2da42",
+            "target": "agent-41d9f125-184a-47d1-a5e7-5233955f7463",
+            "sourceHandle": "condition:6ac01c79-db90-48d1-add3-8eebfa42f345"
+          },
+          {
+            "id": "edge-ifElse-30ce9b92-d626-40b9-b65d-b3f11dc2da42-else-loop-49cc1e78-beb8-47cd-ae39-24625f467aec-internal-target",
+            "source": "ifElse-30ce9b92-d626-40b9-b65d-b3f11dc2da42",
+            "target": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "sourceHandle": "else",
+            "targetHandle": "internal-target"
+          },
+          {
+            "id": "edge-agent-41d9f125-184a-47d1-a5e7-5233955f7463-builtinFunction-75b4ec60-d94c-50fe-a064-4a9863643479",
+            "source": "agent-41d9f125-184a-47d1-a5e7-5233955f7463",
+            "target": "builtinFunction-75b4ec60-d94c-50fe-a064-4a9863643479"
+          },
+          {
+            "id": "edge-builtinFunction-75b4ec60-d94c-50fe-a064-4a9863643479-builtinFunction-788929d1-6cf6-5b8b-92f4-5c3f9a5c4e88",
+            "source": "builtinFunction-75b4ec60-d94c-50fe-a064-4a9863643479",
+            "target": "builtinFunction-788929d1-6cf6-5b8b-92f4-5c3f9a5c4e88"
+          },
+          {
+            "id": "edge-builtinFunction-788929d1-6cf6-5b8b-92f4-5c3f9a5c4e88-builtinFunction-e8fed219-b525-555a-8c81-24d4642f6e7b",
+            "source": "builtinFunction-788929d1-6cf6-5b8b-92f4-5c3f9a5c4e88",
+            "target": "builtinFunction-e8fed219-b525-555a-8c81-24d4642f6e7b"
+          },
+          {
+            "id": "edge-builtinFunction-e8fed219-b525-555a-8c81-24d4642f6e7b-ifElse-1097d8dc-5416-5d60-9021-acf5938c94d6",
+            "source": "builtinFunction-e8fed219-b525-555a-8c81-24d4642f6e7b",
+            "target": "ifElse-1097d8dc-5416-5d60-9021-acf5938c94d6"
+          },
+          {
+            "id": "edge-ifElse-1097d8dc-5416-5d60-9021-acf5938c94d6-condition:4d7b225c-87d1-5f2a-bc37-b1e625c48304-variable-2e19780b-395b-5fc6-ab0c-78c6bfe45779",
+            "source": "ifElse-1097d8dc-5416-5d60-9021-acf5938c94d6",
+            "target": "variable-2e19780b-395b-5fc6-ab0c-78c6bfe45779",
+            "sourceHandle": "condition:4d7b225c-87d1-5f2a-bc37-b1e625c48304"
+          },
+          {
+            "id": "edge-ifElse-1097d8dc-5416-5d60-9021-acf5938c94d6-else-connector-44698fa5-af37-5b65-8f56-9c7e25a094f3",
+            "source": "ifElse-1097d8dc-5416-5d60-9021-acf5938c94d6",
+            "target": "connector-44698fa5-af37-5b65-8f56-9c7e25a094f3",
+            "sourceHandle": "else"
+          },
+          {
+            "id": "edge-connector-44698fa5-af37-5b65-8f56-9c7e25a094f3-loop-49cc1e78-beb8-47cd-ae39-24625f467aec-internal-target",
+            "source": "connector-44698fa5-af37-5b65-8f56-9c7e25a094f3",
+            "target": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "targetHandle": "internal-target"
+          },
+          {
+            "id": "edge-variable-2e19780b-395b-5fc6-ab0c-78c6bfe45779-variable-7a326de5-2e45-5ef7-ba47-816e7e58d98d",
+            "source": "variable-2e19780b-395b-5fc6-ab0c-78c6bfe45779",
+            "target": "variable-7a326de5-2e45-5ef7-ba47-816e7e58d98d"
+          },
+          {
+            "id": "edge-variable-7a326de5-2e45-5ef7-ba47-816e7e58d98d-loop-7fc6a7d9-11d5-5b67-9ee4-60d31f34827e-external-input",
+            "source": "variable-7a326de5-2e45-5ef7-ba47-816e7e58d98d",
+            "target": "loop-7fc6a7d9-11d5-5b67-9ee4-60d31f34827e",
+            "targetHandle": "external-input"
+          },
+          {
+            "id": "edge-loop-7fc6a7d9-11d5-5b67-9ee4-60d31f34827e-internal-source-connector-248b4ad7-7425-5f92-9d78-ccf27c695090",
+            "source": "loop-7fc6a7d9-11d5-5b67-9ee4-60d31f34827e",
+            "target": "connector-248b4ad7-7425-5f92-9d78-ccf27c695090",
+            "sourceHandle": "internal-source"
+          },
+          {
+            "id": "edge-connector-248b4ad7-7425-5f92-9d78-ccf27c695090-builtinFunction-78e6b241-7542-5ba1-9668-5e6db32ca6e3",
+            "source": "connector-248b4ad7-7425-5f92-9d78-ccf27c695090",
+            "target": "builtinFunction-78e6b241-7542-5ba1-9668-5e6db32ca6e3"
+          },
+          {
+            "id": "edge-builtinFunction-78e6b241-7542-5ba1-9668-5e6db32ca6e3-variable-d6820472-15b1-57e3-82f1-a9d4a3baa756",
+            "source": "builtinFunction-78e6b241-7542-5ba1-9668-5e6db32ca6e3",
+            "target": "variable-d6820472-15b1-57e3-82f1-a9d4a3baa756"
+          },
+          {
+            "id": "edge-variable-d6820472-15b1-57e3-82f1-a9d4a3baa756-variable-6b2083af-6471-54f9-be6f-41953be93023",
+            "source": "variable-d6820472-15b1-57e3-82f1-a9d4a3baa756",
+            "target": "variable-6b2083af-6471-54f9-be6f-41953be93023"
+          },
+          {
+            "id": "edge-variable-6b2083af-6471-54f9-be6f-41953be93023-loop-7fc6a7d9-11d5-5b67-9ee4-60d31f34827e-internal-target",
+            "source": "variable-6b2083af-6471-54f9-be6f-41953be93023",
+            "target": "loop-7fc6a7d9-11d5-5b67-9ee4-60d31f34827e",
+            "targetHandle": "internal-target"
+          },
+          {
+            "id": "edge-loop-7fc6a7d9-11d5-5b67-9ee4-60d31f34827e-external-output-builtinFunction-45dd1c77-8493-515c-b47b-e74d66a146d8",
+            "source": "loop-7fc6a7d9-11d5-5b67-9ee4-60d31f34827e",
+            "target": "builtinFunction-45dd1c77-8493-515c-b47b-e74d66a146d8",
+            "sourceHandle": "external-output"
+          },
+          {
+            "id": "edge-builtinFunction-45dd1c77-8493-515c-b47b-e74d66a146d8-builtinFunction-fb0e489c-67e4-5c86-9a3e-57b928591684",
+            "source": "builtinFunction-45dd1c77-8493-515c-b47b-e74d66a146d8",
+            "target": "builtinFunction-fb0e489c-67e4-5c86-9a3e-57b928591684"
+          },
+          {
+            "id": "edge-builtinFunction-fb0e489c-67e4-5c86-9a3e-57b928591684-builtinFunction-99ec9cf4-da63-5716-bc0c-daa2778da728",
+            "source": "builtinFunction-fb0e489c-67e4-5c86-9a3e-57b928591684",
+            "target": "builtinFunction-99ec9cf4-da63-5716-bc0c-daa2778da728"
+          },
+          {
+            "id": "edge-builtinFunction-99ec9cf4-da63-5716-bc0c-daa2778da728-builtinFunction-786a3b33-2d31-5ad6-943b-0bed8546ae14",
+            "source": "builtinFunction-99ec9cf4-da63-5716-bc0c-daa2778da728",
+            "target": "builtinFunction-786a3b33-2d31-5ad6-943b-0bed8546ae14"
+          },
+          {
+            "id": "edge-builtinFunction-786a3b33-2d31-5ad6-943b-0bed8546ae14-builtinFunction-7591b353-4a5f-59cb-a8c1-02f2d2e0a94e",
+            "source": "builtinFunction-786a3b33-2d31-5ad6-943b-0bed8546ae14",
+            "target": "builtinFunction-7591b353-4a5f-59cb-a8c1-02f2d2e0a94e"
+          },
+          {
+            "id": "edge-builtinFunction-7591b353-4a5f-59cb-a8c1-02f2d2e0a94e-builtinFunction-7dfc6efd-4b28-5b9f-90a0-fcce2301558e",
+            "source": "builtinFunction-7591b353-4a5f-59cb-a8c1-02f2d2e0a94e",
+            "target": "builtinFunction-7dfc6efd-4b28-5b9f-90a0-fcce2301558e"
+          },
+          {
+            "id": "edge-builtinFunction-7dfc6efd-4b28-5b9f-90a0-fcce2301558e-loop-d80a5e22-3bfb-5d6e-8a92-0142ad7905a5-external-input",
+            "source": "builtinFunction-7dfc6efd-4b28-5b9f-90a0-fcce2301558e",
+            "target": "loop-d80a5e22-3bfb-5d6e-8a92-0142ad7905a5",
+            "targetHandle": "external-input"
+          },
+          {
+            "id": "edge-loop-d80a5e22-3bfb-5d6e-8a92-0142ad7905a5-internal-source-builtinFunction-eed21d9d-2246-5f61-a360-d72789c1d1e0",
+            "source": "loop-d80a5e22-3bfb-5d6e-8a92-0142ad7905a5",
+            "target": "builtinFunction-eed21d9d-2246-5f61-a360-d72789c1d1e0",
+            "sourceHandle": "internal-source"
+          },
+          {
+            "id": "edge-builtinFunction-eed21d9d-2246-5f61-a360-d72789c1d1e0-builtinFunction-cde656ba-c859-5cb3-acfa-b8bb568bc641",
+            "source": "builtinFunction-eed21d9d-2246-5f61-a360-d72789c1d1e0",
+            "target": "builtinFunction-cde656ba-c859-5cb3-acfa-b8bb568bc641"
+          },
+          {
+            "id": "edge-builtinFunction-cde656ba-c859-5cb3-acfa-b8bb568bc641-builtinFunction-4ff71b4b-3898-57ab-ae78-79e80383cfec",
+            "source": "builtinFunction-cde656ba-c859-5cb3-acfa-b8bb568bc641",
+            "target": "builtinFunction-4ff71b4b-3898-57ab-ae78-79e80383cfec"
+          },
+          {
+            "id": "edge-builtinFunction-4ff71b4b-3898-57ab-ae78-79e80383cfec-connector-90072e1c-dcf6-5849-842c-a00364a93c9e",
+            "source": "builtinFunction-4ff71b4b-3898-57ab-ae78-79e80383cfec",
+            "target": "connector-90072e1c-dcf6-5849-842c-a00364a93c9e"
+          },
+          {
+            "id": "edge-connector-90072e1c-dcf6-5849-842c-a00364a93c9e-variable-9e007200-d734-5bc1-85f5-204f5f8abd3f",
+            "source": "connector-90072e1c-dcf6-5849-842c-a00364a93c9e",
+            "target": "variable-9e007200-d734-5bc1-85f5-204f5f8abd3f"
+          },
+          {
+            "id": "edge-variable-9e007200-d734-5bc1-85f5-204f5f8abd3f-connector-ee8ce607-bba7-5438-9402-1ce974d325d7",
+            "source": "variable-9e007200-d734-5bc1-85f5-204f5f8abd3f",
+            "target": "connector-ee8ce607-bba7-5438-9402-1ce974d325d7"
+          },
+          {
+            "id": "edge-connector-ee8ce607-bba7-5438-9402-1ce974d325d7-loop-d80a5e22-3bfb-5d6e-8a92-0142ad7905a5-internal-target",
+            "source": "connector-ee8ce607-bba7-5438-9402-1ce974d325d7",
+            "target": "loop-d80a5e22-3bfb-5d6e-8a92-0142ad7905a5",
+            "targetHandle": "internal-target"
+          },
+          {
+            "id": "edge-loop-d80a5e22-3bfb-5d6e-8a92-0142ad7905a5-external-output-builtinFunction-8adfa8b9-c9f4-5b38-955c-d313e6a8d37c",
+            "source": "loop-d80a5e22-3bfb-5d6e-8a92-0142ad7905a5",
+            "target": "builtinFunction-8adfa8b9-c9f4-5b38-955c-d313e6a8d37c",
+            "sourceHandle": "external-output"
+          },
+          {
+            "id": "edge-builtinFunction-8adfa8b9-c9f4-5b38-955c-d313e6a8d37c-builtinFunction-8c9d4031-f650-59a0-bbb8-18c54de279b9",
+            "source": "builtinFunction-8adfa8b9-c9f4-5b38-955c-d313e6a8d37c",
+            "target": "builtinFunction-8c9d4031-f650-59a0-bbb8-18c54de279b9"
+          },
+          {
+            "id": "edge-builtinFunction-8c9d4031-f650-59a0-bbb8-18c54de279b9-connector-38feacf7-c7da-5e18-bf65-23d373ec74e9",
+            "source": "builtinFunction-8c9d4031-f650-59a0-bbb8-18c54de279b9",
+            "target": "connector-38feacf7-c7da-5e18-bf65-23d373ec74e9"
+          },
+          {
+            "id": "edge-connector-38feacf7-c7da-5e18-bf65-23d373ec74e9-connector-0758f421-15cf-5e87-ad03-dd9eddaca287",
+            "source": "connector-38feacf7-c7da-5e18-bf65-23d373ec74e9",
+            "target": "connector-0758f421-15cf-5e87-ad03-dd9eddaca287"
+          },
+          {
+            "id": "edge-connector-0758f421-15cf-5e87-ad03-dd9eddaca287-loop-49cc1e78-beb8-47cd-ae39-24625f467aec-internal-target",
+            "source": "connector-0758f421-15cf-5e87-ad03-dd9eddaca287",
+            "target": "loop-49cc1e78-beb8-47cd-ae39-24625f467aec",
+            "targetHandle": "internal-target"
+          }
+        ]
+      }
+    }
+  ],
+  "connectors": [],
+  "files": [
+    {
+      "path": "[Content_Types].xml",
+      "category": "other",
+      "size": 258
+    },
+    {
+      "path": "customizations.xml",
+      "category": "solution",
+      "size": 88093
+    },
+    {
+      "path": "solution.xml",
+      "category": "solution",
+      "size": 4146
+    },
+    {
+      "path": "Workflows/AImodellifecycle-notifyagentowners-C35FF617-AA6C-91D2-2862-FC07DAF03012.json",
+      "category": "workflow",
+      "size": 261137
+    }
+  ]
+}
